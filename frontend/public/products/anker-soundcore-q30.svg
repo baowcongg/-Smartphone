@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" font-family="Arial, Helvetica, sans-serif">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4f3fb"/><stop offset="1" stop-color="#9dd4ee"/></linearGradient></defs>
+<rect width="400" height="400" rx="24" fill="url(#g)"/>
+<path d="M140 150v-30a60 60 0 0 1 120 0v30" fill="none" stroke="#0a6fa0" stroke-width="14" stroke-linecap="round"/><rect x="126" y="138" width="30" height="58" rx="13" fill="#0a6fa0"/><rect x="244" y="138" width="30" height="58" rx="13" fill="#0a6fa0"/>
+<text x="200" y="278" text-anchor="middle" font-size="15" letter-spacing="3" fill="#0a6fa0" opacity="0.75">ANKER</text>
+<text x="200" y="318" text-anchor="middle" font-size="24" font-weight="700" fill="#0a6fa0">Anker Soundcore</text><text x="200" y="346" text-anchor="middle" font-size="24" font-weight="700" fill="#0a6fa0">Q30</text>
+</svg>

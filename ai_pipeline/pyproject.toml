@@ -1,0 +1,4 @@
+[tool.pytest.ini_options]
+# The package is `ai_pipeline`, so its parent (the repo root) must be importable.
+pythonpath = [".."]
+testpaths = ["tests"]

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" font-family="Arial, Helvetica, sans-serif">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f0fe"/><stop offset="1" stop-color="#c6dafc"/></linearGradient></defs>
+<rect width="400" height="400" rx="24" fill="url(#g)"/>
+<rect x="158" y="40" width="84" height="168" rx="16" fill="#1a56c4"/><rect x="164" y="46" width="72" height="156" rx="11" fill="#fff" opacity="0.92"/><rect x="164" y="46" width="72" height="156" rx="11" fill="#1a56c4" opacity="0.12"/><rect x="188" y="52" width="24" height="5" rx="2.5" fill="#1a56c4"/><circle cx="200" cy="120" r="20" fill="#1a56c4" opacity="0.18"/>
+<text x="200" y="278" text-anchor="middle" font-size="15" letter-spacing="3" fill="#1a56c4" opacity="0.75">GOOGLE</text>
+<text x="200" y="318" text-anchor="middle" font-size="24" font-weight="700" fill="#1a56c4">Google Pixel 9a</text>
+</svg>

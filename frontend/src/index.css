@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
+/*
+ * Wide screens only: decorative art in the empty gutters beside the 1200px content column.
+ * The image is drawn twice (left-anchored and right-anchored) in fixed strips exactly as wide as a gutter,
+ * so the art stays at the window edges and scales with the gutter instead of hiding behind the content.
+ */
+@media (min-width: 1536px) {
+  .page-backdrop {
+    --gutter: calc((100vw - 1200px) / 2);
+    background-image: linear-gradient(to right, #c5e8fe, #fff7df 50%, #feeebf);
+  }
+  .page-backdrop::before,
+  .page-backdrop::after {
+    content: '';
+    position: fixed;
+    top: 99px; /* below the sticky two-row header */
+    bottom: 0;
+    width: var(--gutter);
+    pointer-events: none;
+    background-image: url('/ads/anh2.png');
+    background-repeat: no-repeat;
+    /* Art spans ~21% of the image width: fit it to the gutter, but never taller than the window needs. */
+    background-size: min(calc(var(--gutter) / 0.21), calc((100vh - 99px) * 1.867)) auto;
+  }
+  .page-backdrop::before {
+    left: 0;
+    background-color: #c5e8fe;
+    background-position: left top;
+  }
+  .page-backdrop::after {
+    right: 0;
+    background-color: #feeebf;
+    background-position: right top;
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" font-family="Arial, Helvetica, sans-serif">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f0fa"/><stop offset="1" stop-color="#9cc7ea"/></linearGradient></defs>
+<rect width="400" height="400" rx="24" fill="url(#g)"/>
+<rect x="120" y="60" width="160" height="106" rx="9" fill="#0b5c9e"/><rect x="127" y="67" width="146" height="92" rx="5" fill="#fff" opacity="0.92"/><path d="M96 172h208l-16 22H112z" fill="#0b5c9e"/>
+<text x="200" y="278" text-anchor="middle" font-size="15" letter-spacing="3" fill="#0b5c9e" opacity="0.75">DELL</text>
+<text x="200" y="318" text-anchor="middle" font-size="24" font-weight="700" fill="#0b5c9e">Dell XPS 13</text><text x="200" y="346" text-anchor="middle" font-size="24" font-weight="700" fill="#0b5c9e">9340</text>
+</svg>
