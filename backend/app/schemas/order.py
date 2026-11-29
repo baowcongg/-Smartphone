@@ -68,6 +68,7 @@ class OrderLookupInput(BaseModel):
 
 
 class OrderLineOut(BaseModel):
+    product_id: int
     product_name: str
     unit_price: int
     quantity: int

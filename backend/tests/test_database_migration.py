@@ -40,3 +40,21 @@ def test_opening_twice_is_harmless_and_new_rows_default_to_search_only(tmp_path)
     assert conn.execute("SELECT featured FROM products WHERE model = 'iPhone 16'").fetchone()[0] == 0
     assert conn.execute("SELECT featured FROM products WHERE model = 'iPhone 15'").fetchone()[0] == 1
     conn.close()
+
+
+def test_database_with_pre_voucher_orders_table_is_upgraded(tmp_path):
+    """Orders created before vouchers and accounts-on-orders gain voucher_code, discount and user_id."""
+    path = str(tmp_path / "old_orders.db")
+    old = sqlite3.connect(path)
+    old.execute(
+        "CREATE TABLE orders (id INTEGER PRIMARY KEY AUTOINCREMENT, customer_name TEXT NOT NULL, phone TEXT NOT NULL, "
+        "address TEXT NOT NULL, note TEXT, total INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))"
+    )
+    old.execute("INSERT INTO orders (customer_name, phone, address, total) VALUES ('A', '0901234567', 'addr 12345', 100)")
+    old.commit()
+    old.close()
+
+    conn = open_database(path)
+    row = conn.execute("SELECT voucher_code, discount, user_id FROM orders WHERE id = 1").fetchone()
+    assert tuple(row) == (None, 0, None)
+    assert conn.execute("SELECT count(*) FROM vouchers").fetchone()[0] > 0

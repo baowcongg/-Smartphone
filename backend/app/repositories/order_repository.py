@@ -44,7 +44,9 @@ def subtotal_of(conn: sqlite3.Connection, items: list[OrderItemInput]) -> int:
     return total
 
 
-def create_order(conn: sqlite3.Connection, order: CreateOrderInput) -> OrderConfirmation:
+def create_order(
+    conn: sqlite3.Connection, order: CreateOrderInput, user_id: int | None = None
+) -> OrderConfirmation:
     lines = _merge_quantities(order.items)
     with conn:  # commits on success, rolls back on any exception below
         total = 0
@@ -76,9 +78,9 @@ def create_order(conn: sqlite3.Connection, order: CreateOrderInput) -> OrderConf
         total -= discount
 
         cursor = conn.execute(
-            "INSERT INTO orders (customer_name, phone, address, note, total, voucher_code, discount) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (order.customer_name, order.phone, order.address, order.note or None, total, voucher_code, discount),
+            "INSERT INTO orders (customer_name, phone, address, note, total, voucher_code, discount, user_id) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (order.customer_name, order.phone, order.address, order.note or None, total, voucher_code, discount, user_id),
         )
         order_id = cursor.lastrowid
         conn.executemany(
@@ -94,10 +96,21 @@ def find_order(conn: sqlite3.Connection, order_id: int, phone: str) -> OrderDeta
     row = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
     if row is None or canonical_phone(row["phone"]) != canonical_phone(phone):
         return None
+    return _to_detail(conn, row)
+
+
+def list_orders_for_user(conn: sqlite3.Connection, user_id: int) -> list[OrderDetail]:
+    """Orders placed while signed in as this user, newest first."""
+    rows = conn.execute("SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC", (user_id,)).fetchall()
+    return [_to_detail(conn, row) for row in rows]
+
+
+def _to_detail(conn: sqlite3.Connection, row: sqlite3.Row) -> OrderDetail:
     lines = conn.execute(
-        "SELECT product_name, unit_price, quantity FROM order_items WHERE order_id = ? ORDER BY rowid", (order_id,)
+        "SELECT product_id, product_name, unit_price, quantity FROM order_items WHERE order_id = ? ORDER BY rowid", (row["id"],)
     ).fetchall()
     return OrderDetail(
         order_id=row["id"], customer_name=row["customer_name"], address=row["address"], note=row["note"],
-        total=row["total"], created_at=row["created_at"], voucher_code=row["voucher_code"], discount=row["discount"], items=[OrderLineOut(**dict(line)) for line in lines],
+        total=row["total"], created_at=row["created_at"], voucher_code=row["voucher_code"],
+        discount=row["discount"], items=[OrderLineOut(**dict(line)) for line in lines],
     )

@@ -61,6 +61,8 @@ CREATE TABLE IF NOT EXISTS orders (
   -- Voucher applied at checkout: `discount` is already subtracted from `total`.
   voucher_code  TEXT,
   discount      INTEGER NOT NULL DEFAULT 0 CHECK (discount >= 0),
+  -- Set when the customer was signed in at checkout; NULL for guest orders. Powers "my orders".
+  user_id       INTEGER REFERENCES users (id) ON DELETE SET NULL,
   created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
 );
 

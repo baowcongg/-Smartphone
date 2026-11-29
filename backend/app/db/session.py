@@ -33,6 +33,11 @@ def _add_missing_columns(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE orders ADD COLUMN voucher_code TEXT")
         conn.execute("ALTER TABLE orders ADD COLUMN discount INTEGER NOT NULL DEFAULT 0 CHECK (discount >= 0)")
         conn.commit()
+    if "user_id" not in order_columns:
+        conn.execute("ALTER TABLE orders ADD COLUMN user_id INTEGER REFERENCES users (id) ON DELETE SET NULL")
+        conn.commit()
+    # Created here, not in SCHEMA_SQL: on an older database the column only exists after the ALTER above.
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_orders_user ON orders (user_id)")
     product_columns = {row["name"] for row in conn.execute("PRAGMA table_info(products)")}
     if "featured" not in product_columns:
         # Rows that already exist were the homepage catalog, so they stay featured.

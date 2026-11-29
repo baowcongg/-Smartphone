@@ -36,6 +36,7 @@ export default function SiteHeader() {
         </Link>
         {user ? (
           <div className="flex items-center gap-2">
+            <Link to="/don-hang-cua-toi" className="rounded-lg bg-white/20 px-3 py-2 text-sm">📦 <span className="hidden sm:inline">Đơn của tôi</span></Link>
             <span className="hidden max-w-32 truncate text-sm sm:inline" title={user.email}>👤 {user.name}</span>
             <button onClick={logout} className="rounded-lg bg-white/20 px-3 py-2 text-sm">Đăng xuất</button>
           </div>

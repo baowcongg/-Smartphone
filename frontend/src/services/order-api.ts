@@ -79,7 +79,25 @@ export interface OrderDetail {
   note: string | null
   total: number
   created_at: string
-  items: { product_name: string; unit_price: number; quantity: number }[]
+  items: { product_id: number; product_name: string; unit_price: number; quantity: number }[]
+  voucher_code: string | null
+  discount: number
+}
+
+/** GET /api/orders/mine: the signed-in account's orders, newest first. */
+export async function listMyOrders(): Promise<OrderDetail[]> {
+  let res: Response
+  try {
+    res = await fetch('/api/orders/mine')
+  } catch {
+    throw new Error('Không kết nối được máy chủ, vui lòng thử lại.')
+  }
+  const body: unknown = await res.json().catch(() => null)
+  if (!res.ok) {
+    const detail = (body as { detail?: unknown } | null)?.detail
+    throw new Error(typeof detail === 'string' ? detail : 'Không tải được danh sách đơn hàng.')
+  }
+  return body as OrderDetail[]
 }
 
 /** GET /api/orders/lookup. Throws Error with a displayable message (404 when id and phone do not match). */

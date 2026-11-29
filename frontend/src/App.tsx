@@ -4,6 +4,7 @@ import ChatWidget from './components/chat/chat-widget'
 import ScrollToHash from './components/scroll-to-hash'
 import ToastHost from './components/toast-host'
 import AuthPage from './pages/auth-page'
+import MyOrdersPage from './pages/my-orders-page'
 import OrderLookupPage from './pages/order-lookup-page'
 import CartPage from './pages/cart-page'
 import CategoryPage from './pages/category-page'
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/tim-kiem" element={<SearchPage />} />
         <Route path="/gio-hang" element={<CartPage />} />
         <Route path="/thanh-toan" element={<CheckoutPage />} />
+        <Route path="/don-hang-cua-toi" element={<MyOrdersPage />} />
         <Route path="/tra-cuu-don-hang" element={<OrderLookupPage />} />
         <Route path="/dang-nhap" element={<AuthPage mode="login" />} />
         <Route path="/dang-ky" element={<AuthPage mode="register" />} />
