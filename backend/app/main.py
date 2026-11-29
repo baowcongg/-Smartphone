@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api.v1.admin import router as admin_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.chat import router as chat_router
 from app.api.v1.health import router as health_router
@@ -34,6 +35,7 @@ app.include_router(products_router)
 app.include_router(orders_router)
 app.include_router(vouchers_router)
 app.include_router(auth_router)
+app.include_router(admin_router)
 app.include_router(chat_router)
 app.include_router(health_router)
 mount_frontend(app)  # must stay last: it is a catch-all for everything that is not an API route

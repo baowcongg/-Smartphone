@@ -23,6 +23,20 @@ def cookie_secure() -> bool:
     return os.environ.get("COOKIE_SECURE") == "1"
 
 
+def login_csv_path() -> Path | None:
+    """Excel-readable log of sign-ups and logins. Defaults to next to the database (so it lands on the
+    persistent disk when deployed); LOGIN_LOG_CSV=off disables it."""
+    configured = os.environ.get("LOGIN_LOG_CSV")
+    if configured and configured.lower() in ("off", "0", "false"):
+        return None
+    return Path(configured) if configured else Path(database_path()).parent / "login-history.csv"
+
+
+def admin_password() -> str | None:
+    """Password of the /api/admin endpoints (HTTP Basic, any username). Unset means the admin area is switched off."""
+    return os.environ.get("LEADS_ADMIN_PASSWORD") or None
+
+
 def gemini_api_key() -> str | None:
     return os.environ.get("GEMINI_API_KEY") or None
 

@@ -13,6 +13,12 @@ FIXTURE_PRODUCTS = [
 ]
 
 
+@pytest.fixture(autouse=True)
+def _no_login_csv(monkeypatch):
+    """Tests must not write login rows into the real backend/data folder."""
+    monkeypatch.setenv("LOGIN_LOG_CSV", "off")
+
+
 def build_fixture_conn() -> sqlite3.Connection:
     conn = open_database(":memory:")
     for brand, model, ram, rom, condition, price, stock in FIXTURE_PRODUCTS:

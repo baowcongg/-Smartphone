@@ -51,6 +51,19 @@ CREATE TABLE IF NOT EXISTS sessions (
 
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
 
+-- Audit trail of account activity. user_id stays NULL for failed logins on unknown emails; `email` is what was typed.
+CREATE TABLE IF NOT EXISTS login_events (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER REFERENCES users (id) ON DELETE SET NULL,
+  email      TEXT    NOT NULL,
+  kind       TEXT    NOT NULL CHECK (kind IN ('login', 'login_failed', 'register', 'logout')),
+  ip         TEXT    NOT NULL DEFAULT '',
+  user_agent TEXT    NOT NULL DEFAULT '',
+  created_at TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_login_events_created ON login_events (id DESC);
+
 CREATE TABLE IF NOT EXISTS orders (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   customer_name TEXT    NOT NULL,

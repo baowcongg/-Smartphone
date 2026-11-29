@@ -6,6 +6,8 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
 
 from app.core.config import cookie_secure
 from app.db.session import get_conn
+from app.repositories import login_event_repository as login_events
+from app.services import login_csv_logger
 from app.repositories import user_repository as users
 from app.schemas.auth import LoginInput, RegisterInput, UserPublic
 from app.services.chat_rate_limiter import RateLimiter
@@ -26,6 +28,13 @@ def _throttle(limiter: RateLimiter, request: Request) -> None:
     ip = request.client.host if request.client else "unknown"
     if not limiter.allow(ip):
         raise HTTPException(status_code=429, detail="Thao tác quá nhanh, vui lòng thử lại sau ít phút")
+
+
+def _record(conn: sqlite3.Connection, request: Request, kind: str, email: str, user_id: int | None) -> None:
+    ip = request.client.host if request.client else ""
+    user_agent = request.headers.get("user-agent", "")
+    login_events.record_event(conn, kind, email, user_id, ip, user_agent)
+    login_csv_logger.append_event(kind, email, ip, user_agent)
 
 
 def _start_session(conn: sqlite3.Connection, response: Response, user: UserPublic) -> None:
@@ -54,6 +63,7 @@ def register(body: RegisterInput, request: Request, response: Response, conn: Co
     except users.EmailTakenError:
         raise HTTPException(status_code=409, detail="Email này đã được đăng ký") from None
     _start_session(conn, response, user)  # signed in straight after registering
+    _record(conn, request, "register", user.email, user.id)
     return user
 
 
@@ -64,14 +74,21 @@ def login(body: LoginInput, request: Request, response: Response, conn: Conn) ->
     # Always run one scrypt verification so unknown emails cost the same time as wrong passwords.
     valid = verify_password(body.password, found[1] if found else DUMMY_HASH)
     if not found or not valid:
+        _record(conn, request, "login_failed", body.email, found[0].id if found else None)
         raise HTTPException(status_code=401, detail="Email hoặc mật khẩu không đúng")
     _start_session(conn, response, found[0])
+    _record(conn, request, "login", found[0].email, found[0].id)
     return found[0]
 
 
 @router.post("/logout", status_code=204)
-def logout(response: Response, conn: Conn, session: Annotated[str | None, Cookie()] = None) -> None:
+def logout(
+    request: Request, response: Response, conn: Conn, session: Annotated[str | None, Cookie()] = None
+) -> None:
     if session:
+        user = users.get_user_by_session(conn, session)
+        if user:
+            _record(conn, request, "logout", user.email, user.id)
         users.delete_session(conn, session)
     response.delete_cookie(SESSION_COOKIE, path="/")
 

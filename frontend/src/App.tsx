@@ -3,6 +3,7 @@ import BackToTopButton from './components/back-to-top-button'
 import ChatWidget from './components/chat/chat-widget'
 import ScrollToHash from './components/scroll-to-hash'
 import ToastHost from './components/toast-host'
+import AdminLoginsPage from './pages/admin-logins-page'
 import AuthPage from './pages/auth-page'
 import MyOrdersPage from './pages/my-orders-page'
 import OrderLookupPage from './pages/order-lookup-page'
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/thanh-toan" element={<CheckoutPage />} />
         <Route path="/don-hang-cua-toi" element={<MyOrdersPage />} />
         <Route path="/tra-cuu-don-hang" element={<OrderLookupPage />} />
+        <Route path="/quan-tri/dang-nhap" element={<AdminLoginsPage />} />
         <Route path="/dang-nhap" element={<AuthPage mode="login" />} />
         <Route path="/dang-ky" element={<AuthPage mode="register" />} />
         <Route path="/:slug" element={<CategoryPage />} />
