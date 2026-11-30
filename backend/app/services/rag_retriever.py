@@ -30,10 +30,13 @@ def _vector_literal(vector: list[float]) -> str:
 def _embed_query(text: str) -> list[float]:
     from openai import OpenAI  # lazy: the package is only needed when RAG is configured
 
-    client = OpenAI(api_key=config.openai_api_key(), timeout=15.0, max_retries=1)
-    response = client.embeddings.create(
-        model=config.embedding_model(), input=[text], dimensions=config.embedding_dimensions()
+    base_url = config.embedding_base_url()
+    # A custom endpoint (vLLM) rejects `dimensions` for models without matryoshka support; OpenAI needs it.
+    extra = {} if base_url else {"dimensions": config.embedding_dimensions()}
+    client = OpenAI(
+        api_key=config.openai_api_key() or "EMPTY", base_url=base_url, timeout=15.0, max_retries=1
     )
+    response = client.embeddings.create(model=config.embedding_model(), input=[text], **extra)
     return response.data[0].embedding
 
 
@@ -61,8 +64,8 @@ def retrieve(question: str) -> list[RetrievedChunk]:
 
 
 def build_retriever() -> Retriever | None:
-    """The real retriever, or None when RAG is not configured (no OPENAI_API_KEY): chat then works without it."""
-    return retrieve if config.openai_api_key() else None
+    """The real retriever, or None when RAG is not configured (neither OPENAI_API_KEY nor EMBEDDING_BASE_URL): chat then works without it."""
+    return retrieve if config.openai_api_key() or config.embedding_base_url() else None
 
 
 def safe_retrieve(retriever: Retriever | None, question: str) -> list[RetrievedChunk]:

@@ -13,10 +13,20 @@ class Embedder(Protocol):
 
 
 class OpenAIEmbedder:
-    def __init__(self, api_key: str, model: str, dimensions: int, batch_size: int = DEFAULT_BATCH_SIZE) -> None:
+    def __init__(
+        self,
+        api_key: str | None,
+        model: str,
+        dimensions: int,
+        batch_size: int = DEFAULT_BATCH_SIZE,
+        base_url: str | None = None,
+    ) -> None:
         from openai import OpenAI  # imported lazily so dry runs and tests do not need the package configured
 
-        self._client = OpenAI(api_key=api_key, timeout=60.0, max_retries=3)  # SDK retries 429/5xx with backoff
+        # SDK retries 429/5xx with backoff. A custom endpoint (vLLM) needs no real key.
+        self._client = OpenAI(api_key=api_key or "EMPTY", base_url=base_url, timeout=60.0, max_retries=3)
+        # vLLM rejects `dimensions` for models without matryoshka support: there the vector size is the model's own.
+        self._send_dimensions = base_url is None
         self._model = model
         self._batch_size = batch_size
         self.dimensions = dimensions
@@ -24,10 +34,9 @@ class OpenAIEmbedder:
     def embed(self, texts: list[str]) -> list[list[float]]:
         vectors: list[list[float]] = []
         for start in range(0, len(texts), self._batch_size):
+            extra = {"dimensions": self.dimensions} if self._send_dimensions else {}
             response = self._client.embeddings.create(
-                model=self._model,
-                input=texts[start : start + self._batch_size],
-                dimensions=self.dimensions,
+                model=self._model, input=texts[start : start + self._batch_size], **extra
             )
             vectors.extend(item.embedding for item in sorted(response.data, key=lambda item: item.index))
         return vectors

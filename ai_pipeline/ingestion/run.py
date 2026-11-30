@@ -82,13 +82,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.dry_run:
             return _dry_run(load_documents(args.documents_dir), args.max_chars, args.overlap)
 
-        api_key = config.openai_api_key()
-        if not api_key:
-            print("OPENAI_API_KEY is not set (put it in ai_pipeline/.env).", file=sys.stderr)
+        api_key, base_url = config.openai_api_key(), config.embedding_base_url()
+        if not api_key and not base_url:
+            print("Set OPENAI_API_KEY or EMBEDDING_BASE_URL (in ai_pipeline/.env).", file=sys.stderr)
             return 2
         import psycopg2
 
-        embedder = OpenAIEmbedder(api_key, config.embedding_model(), config.embedding_dimensions())
+        embedder = OpenAIEmbedder(
+            api_key, config.embedding_model(), config.embedding_dimensions(), base_url=base_url
+        )
         try:
             conn = psycopg2.connect(config.database_url(), connect_timeout=10)
         except psycopg2.OperationalError as exc:

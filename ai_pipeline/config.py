@@ -22,6 +22,11 @@ def openai_api_key() -> str | None:
     return os.environ.get("OPENAI_API_KEY") or None
 
 
+def embedding_base_url() -> str | None:
+    """Custom OpenAI-compatible embeddings endpoint (e.g. vLLM). Replaces api.openai.com; no key required."""
+    return (os.environ.get("EMBEDDING_BASE_URL") or "").strip().rstrip("/") or None
+
+
 def embedding_model() -> str:
     return os.environ.get("EMBEDDING_MODEL") or DEFAULT_EMBEDDING_MODEL
 

@@ -64,6 +64,12 @@ def openai_api_key() -> str | None:
     return os.environ.get("OPENAI_API_KEY") or None
 
 
+def embedding_base_url() -> str | None:
+    """OpenAI-compatible embeddings endpoint (e.g. a vLLM server, https://host/embed/v1). When set it replaces
+    api.openai.com: no key is required and `dimensions` is not sent (the model's native size is used)."""
+    return (os.environ.get("EMBEDDING_BASE_URL") or "").strip().rstrip("/") or None
+
+
 def rag_database_url() -> str:
     return os.environ.get("RAG_DATABASE_URL") or DEFAULT_RAG_DATABASE_URL
 
