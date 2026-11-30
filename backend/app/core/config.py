@@ -18,6 +18,21 @@ def chat_model() -> str:
     return os.environ.get("CHAT_MODEL") or DEFAULT_CHAT_MODEL
 
 
+def vllm_base_url() -> str | None:
+    """OpenAI-compatible endpoint of a self-hosted vLLM server (e.g. https://host/v1). When set, the chat
+    uses vLLM instead of Gemini; unset keeps Gemini."""
+    return (os.environ.get("VLLM_BASE_URL") or "").strip().rstrip("/") or None
+
+
+def vllm_api_key() -> str | None:
+    return os.environ.get("VLLM_API_KEY") or None
+
+
+def vllm_model() -> str | None:
+    """Must equal the `id` returned by GET {VLLM_BASE_URL}/models (vLLM --served-model-name)."""
+    return os.environ.get("VLLM_MODEL") or None
+
+
 def cookie_secure() -> bool:
     """Set COOKIE_SECURE=1 when served over HTTPS so the session cookie never travels over plain HTTP."""
     return os.environ.get("COOKIE_SECURE") == "1"

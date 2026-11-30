@@ -21,6 +21,19 @@ _TOOL_DESCRIPTIONS = {
     "get_product_detail": "Lấy chi tiết một sản phẩm (giá bán, tồn kho) theo product_id.",
 }
 
+# Same tools in the OpenAI function-calling shape (used for vLLM).
+OPENAI_TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": name,
+            "description": _TOOL_DESCRIPTIONS[name],
+            "parameters": model.model_json_schema(),
+        },
+    }
+    for name, model in TOOL_INPUT_MODELS.items()
+]
+
 GEMINI_TOOL = types.Tool(
     function_declarations=[
         types.FunctionDeclaration(
