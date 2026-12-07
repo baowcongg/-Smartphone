@@ -54,3 +54,14 @@ SEED_PHONES: list[SeedPhone] = [
     SeedPhone("Vivo", "Y36", 8, 128, "Vàng", "new", 5_290_000, 100),
     SeedPhone("Vivo", "V30e", 8, 256, "Xanh", "new", 8_990_000, 0),
 ]
+
+# Wholesale discount per tier: 1+ = -3%, 10+ = -6%, 50+ = -9% off retail.
+TIER_DISCOUNTS: list[tuple[int, float]] = [(1, 0.03), (10, 0.06), (50, 0.09)]
+
+
+def build_price_tiers(retail_price: int) -> list[tuple[int, int]]:
+    """Return [(min_qty, unit_price)], unit price rounded to the nearest 10k VND."""
+    return [
+        (min_qty, round(retail_price * (1 - discount) / 10_000) * 10_000)
+        for min_qty, discount in TIER_DISCOUNTS
+    ]
