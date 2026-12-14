@@ -1,5 +1,7 @@
 import type { ChatMessage as Message } from '../../types/chat'
 import ChatAvatar from './chat-avatar'
+import ChatProductCards from './chat-product-cards'
+import ChatRichText from './chat-rich-text'
 
 /** "products-apple.md" -> "products apple", a readable label for the reference list. */
 const sourceLabel = (source: string) => source.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ')
@@ -16,8 +18,9 @@ export default function ChatMessage({ message }: { message: Message }) {
             mine ? 'rounded-br-md bg-gradient-to-br from-[#2b8cff] to-[#0b5fd1] text-white shadow' : 'rounded-bl-md bg-white text-gray-800 shadow-sm ring-1 ring-black/5'
           }`}
         >
-          {message.text}
+          {mine ? message.text : <ChatRichText text={message.text} />}
         </p>
+        {!mine && message.products && <ChatProductCards products={message.products} />}
         {sources.length > 0 && (
           <details className="mt-1 px-1 text-xs text-gray-500">
             <summary className="cursor-pointer select-none">Nguồn tham khảo ({sources.length})</summary>

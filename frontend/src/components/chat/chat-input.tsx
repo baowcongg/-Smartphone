@@ -1,5 +1,8 @@
 import { useState } from 'react'
 
+/** Same cap as MAX_MESSAGE_CHARS in backend/app/schemas/chat.py; longer messages are rejected with 422. */
+export const MAX_MESSAGE_CHARS = 500
+
 interface Props {
   sending: boolean
   onSend: (text: string) => void
@@ -22,6 +25,8 @@ export default function ChatInput({ sending, onSend }: Props) {
         value={input}
         onChange={(e) => setInput(e.target.value)}
         placeholder="Nhập tin nhắn..."
+        maxLength={MAX_MESSAGE_CHARS}
+        aria-label="Tin nhắn"
         className="min-w-0 flex-1 rounded-full bg-gray-100 px-4 py-2.5 text-sm outline-none ring-1 ring-transparent transition focus:bg-white focus:ring-[#0b5fd1]"
       />
       <button

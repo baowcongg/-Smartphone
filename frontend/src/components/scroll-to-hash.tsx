@@ -5,12 +5,21 @@ import { useLocation } from 'react-router-dom'
 const RETRY_DELAYS_MS = [500, 1200]
 const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'keydown'] as const
 
+/** "#%ZZ" makes decodeURIComponent throw, which used to blank the whole page; fall back to the raw text. */
+function decodeHash(raw: string): string {
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    return raw
+  }
+}
+
 /** Router does not scroll on its own: jump to the #section if present, otherwise reset to the top of the new page. */
 export default function ScrollToHash() {
   const { pathname, hash, key } = useLocation()
 
   useEffect(() => {
-    const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
+    const target = hash ? document.getElementById(decodeHash(hash.slice(1))) : null
     if (!target) {
       window.scrollTo({ top: 0, behavior: 'instant' })
       return

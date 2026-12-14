@@ -27,7 +27,8 @@ export default function ChatWidget() {
       )}
       <button
         onClick={() => setOpen((o) => !o)}
-        aria-label={open ? 'Đóng chat' : 'Mở chat'}
+        // The accessible name must contain the visible text ("Liên hệ") so voice-control users can say it (WCAG 2.5.3).
+        aria-label={open ? 'Đóng chat' : 'Liên hệ tư vấn'}
         className={`flex h-14 items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#2b8cff] to-[#0b5fd1] text-2xl text-white shadow-xl shadow-blue-500/40 ring-4 ring-white/70 transition hover:scale-105 ${open ? 'w-14' : 'px-5'}`}
       >
         {open ? '×' : (<><span>💬</span><span className="text-base font-semibold">Liên hệ</span></>)}

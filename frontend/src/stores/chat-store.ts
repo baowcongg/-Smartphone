@@ -18,10 +18,11 @@ export function useChatStore() {
     setMessages((m) => [...m, { role: 'user', text }])
     setSending(true)
     try {
-      const { reply, sources } = await sendChatMessage(text, sessionId)
-      setMessages((m) => [...m, { role: 'bot', text: reply, sources }])
+      const { reply, products, sources } = await sendChatMessage(text, sessionId)
+      setMessages((m) => [...m, { role: 'bot', text: reply, products, sources }])
     } catch (err) {
-      setMessages((m) => [...m, { role: 'bot', text: `Xin lỗi, ${(err as Error).message}` }])
+      // The message is already a full sentence ("Bạn gửi quá nhanh..."); prefixing "Xin lỗi, " broke its capitalisation.
+      setMessages((m) => [...m, { role: 'bot', text: (err as Error).message }])
     } finally {
       setSending(false)
     }

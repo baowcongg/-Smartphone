@@ -6,8 +6,17 @@ import { login, register, useAuth } from '../stores/auth-store'
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
-/** Only same-site paths are valid redirect targets; "//host" and absolute URLs would be an open redirect. */
-const safeNext = (raw: string | null) => (raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/')
+/** Only same-origin paths are valid redirect targets. A prefix check is not enough: browsers read "/\evil.com" as
+ *  //evil.com, and react-router then throws during render, blanking the page. Let the URL parser decide instead. */
+function safeNext(raw: string | null): string {
+  if (!raw || !raw.startsWith('/')) return '/'
+  try {
+    const url = new URL(raw, window.location.origin)
+    return url.origin === window.location.origin ? url.pathname + url.search + url.hash : '/'
+  } catch {
+    return '/'
+  }
+}
 
 /** /dang-nhap and /dang-ky share one form; `?next=/path` returns the user where they came from. */
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {

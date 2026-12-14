@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { fetchMe, loginRequest, logoutRequest, registerRequest, type User } from '../services/auth-api'
+import { clearCart } from './cart-store'
+import { setVoucherCode } from './voucher-store'
 
 interface AuthState {
   user: User | null
@@ -37,6 +39,9 @@ export async function logout() {
     await logoutRequest()
   } finally {
     set({ user: null, ready: true }) // sign out locally even if the request failed
+    // The cart and voucher live in localStorage; the next person on this browser must not inherit them.
+    clearCart()
+    setVoucherCode('')
   }
 }
 

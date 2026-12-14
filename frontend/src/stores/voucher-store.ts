@@ -49,6 +49,9 @@ export function useVoucher(items: OrderRequest['items']): VoucherState {
   useEffect(() => {
     if (!appliedCode) {
       setVoucher(null)
+      // A rejected code clears appliedCode inside the request's .catch, which marks that request stale before its
+      // .finally runs; without this the "Áp dụng" button stayed disabled forever after a wrong code.
+      setBusy(false)
       return
     }
     let stale = false
