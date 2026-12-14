@@ -148,6 +148,11 @@ def search_products_by_text(
     needle = "".join(query_tokens)
     if not matched and len(needle) >= _MIN_GLUED_QUERY_LENGTH:
         matched = [p for p, name, spec in candidates if needle in "".join(name + spec)]
+    # In stock first, then the closest name: "iphone 15" names the phone exactly, while "Kính cường lực iPhone 15"
+    # carries three extra words. Without this, cheap accessories always topped phone searches. The sort is stable,
+    # so ties keep cheapest-first order.
+    wanted = set(query_tokens)
+    matched.sort(key=lambda p: (p.stock <= 0, sum(1 for t in _search_tokens(p.model) if t not in wanted)))
     return matched[:limit]
 
 

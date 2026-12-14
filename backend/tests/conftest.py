@@ -13,6 +13,22 @@ FIXTURE_PRODUCTS = [
 ]
 
 
+# app.core.config loads backend/.env at import, so a developer's real settings would otherwise switch these tests to
+# a live vLLM, embedding or reranker server. Tests that need one of these set it themselves.
+AI_SETTINGS = (
+    "GEMINI_API_KEY", "CHAT_MODEL", "VLLM_BASE_URL", "VLLM_MODEL", "VLLM_API_KEY", "VLLM_ENABLE_THINKING",
+    "OPENAI_API_KEY", "EMBEDDING_BASE_URL", "EMBEDDING_MODEL", "EMBEDDING_DIMENSIONS", "RAG_DATABASE_URL",
+    "RAG_TOP_K", "RAG_MIN_SCORE", "RAG_RERANK", "RERANK_BASE_URL", "RERANK_MODEL", "RERANK_API_KEY",
+    "LEADS_ADMIN_PASSWORD", "DATABASE_PATH", "COOKIE_SECURE",
+)
+
+
+@pytest.fixture(autouse=True)
+def _isolated_settings(monkeypatch):
+    for name in AI_SETTINGS:
+        monkeypatch.delenv(name, raising=False)
+
+
 @pytest.fixture(autouse=True)
 def _no_login_csv(monkeypatch):
     """Tests must not write login rows into the real backend/data folder."""

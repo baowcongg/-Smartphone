@@ -53,3 +53,9 @@ def test_seed_runs_only_on_an_empty_catalog():
     conn.execute("UPDATE products SET stock = 1 WHERE id = 1")
     assert seed_catalog_if_empty(conn) == 0  # a second start must not wipe real stock
     assert conn.execute("SELECT stock FROM products WHERE id = 1").fetchone()[0] == 1
+
+
+def test_nul_byte_in_path_serves_the_app_instead_of_500(tmp_path):
+    client = build_app(tmp_path)
+    res = client.get("/a%00b")
+    assert res.status_code == 200 and "spa" in res.text

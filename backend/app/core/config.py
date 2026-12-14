@@ -33,6 +33,12 @@ def vllm_model() -> str | None:
     return os.environ.get("VLLM_MODEL") or None
 
 
+def vllm_enable_thinking() -> bool:
+    """Qwen3-family models "think" before answering. On by default: with thinking off, Qwen answered from memory and
+    skipped the search_products tool in most turns (measured 1/3 vs 3/3). The thinking text is stripped from replies."""
+    return os.environ.get("VLLM_ENABLE_THINKING", "1") != "0"
+
+
 def cookie_secure() -> bool:
     """Set COOKIE_SECURE=1 when served over HTTPS so the session cookie never travels over plain HTTP."""
     return os.environ.get("COOKIE_SECURE") == "1"
@@ -94,3 +100,17 @@ def rag_min_score() -> float:
 
 def rag_rerank_enabled() -> bool:
     return os.environ.get("RAG_RERANK", "1") != "0"
+
+
+def rerank_base_url() -> str | None:
+    """vLLM reranker endpoint (e.g. https://host/rerank/v1). When set with RERANK_MODEL, a cross-encoder reorders the
+    retrieved chunks; otherwise (or if the call fails) the keyword reranker is used."""
+    return (os.environ.get("RERANK_BASE_URL") or "").strip().rstrip("/") or None
+
+
+def rerank_model() -> str | None:
+    return os.environ.get("RERANK_MODEL") or None
+
+
+def rerank_api_key() -> str | None:
+    return os.environ.get("RERANK_API_KEY") or None

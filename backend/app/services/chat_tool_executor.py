@@ -24,7 +24,7 @@ def execute_tool(conn: sqlite3.Connection, name: str, raw_input: object) -> tupl
         raise ToolError(f"Tham số không hợp lệ: {exc.errors(include_url=False, include_context=False)}") from exc
 
     if name == "search_products":
-        products = search_products(conn, args)
+        products = search_products(conn, args, category=args.category)
         return json.dumps({"products": [p.model_dump() for p in products]}, ensure_ascii=False), products
     product = get_product_detail(conn, args.product_id)
     if product is None:

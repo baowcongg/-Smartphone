@@ -23,6 +23,11 @@ class SearchProductsInput(BaseModel):
     condition: Literal["new", "used"] | None = Field(None, description="new = mới, used = đã qua sử dụng")
     in_stock_only: bool = Field(True, description="Chỉ máy còn hàng (mặc định true)")
     limit: int = Field(DEFAULT_SEARCH_LIMIT, ge=1, le=MAX_SEARCH_LIMIT, description="Số kết quả tối đa, mặc định 5")
+    category: Category = Field(
+        "phone",
+        description="Danh mục: phone = điện thoại (mặc định), tablet = máy tính bảng, laptop, "
+        "audio = tai nghe/loa/micro, accessory = phụ kiện (ốp lưng, cường lực, sạc, cáp, thẻ nhớ)",
+    )
 
 
 class ProductListInput(SearchProductsInput):

@@ -2,6 +2,7 @@ import logging
 import sqlite3
 from typing import Annotated, Any
 
+import httpx
 import openai
 from fastapi import APIRouter, Depends, HTTPException, Request
 from google import genai
@@ -66,7 +67,9 @@ def chat(
             reply, products = run_vllm_chat_turn(client, conn, vllm_model() or "", history, body.message, context)
         else:
             reply, products = run_chat_turn(client, conn, history, body.message, context)
-    except (genai_errors.APIError, openai.APIError):
+    # google-genai re-raises httpx timeouts/connection errors as they are (not APIError); without httpx.TransportError a
+    # slow Gemini answered the customer with a 500 instead of the catalog fallback. openai wraps its own.
+    except (genai_errors.APIError, openai.APIError, httpx.TransportError):
         # The advisor is unreachable (quota, outage): answer from the catalog instead of failing the chat.
         # The turn is not saved, so the model never sees this canned answer as its own history later.
         logger.exception("Chat model call failed; answering from the catalog")

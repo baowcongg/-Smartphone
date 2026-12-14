@@ -145,3 +145,21 @@ def test_missing_api_key_returns_503(conn, monkeypatch):
     finally:
         app.dependency_overrides.clear()
     assert res.status_code == 503
+
+
+class TimingOutGemini:
+    """google-genai lets httpx timeouts through unwrapped; the chat must still answer from the catalog."""
+
+    def __init__(self):
+        self.models = SimpleNamespace(generate_content=self._generate)
+
+    def _generate(self, **kwargs):
+        import httpx
+
+        raise httpx.ReadTimeout("Gemini took too long")
+
+
+def test_gemini_timeout_falls_back_to_catalog_instead_of_500(make_client):
+    res = post(make_client(TimingOutGemini()), "iPhone 15 giá bao nhiêu")
+    assert res.status_code == 200
+    assert "iPhone 15" in res.json()["reply"]

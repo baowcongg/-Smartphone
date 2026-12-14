@@ -21,9 +21,13 @@ def mount_frontend(app: FastAPI, dist_dir: Path = DEFAULT_DIST_DIR) -> bool:
     def frontend(path: str) -> FileResponse:
         if path == "api" or path.startswith("api/"):
             raise HTTPException(status_code=404, detail="Not Found")  # an unknown API route is not a page
-        candidate = (root / path).resolve()
-        # Real files (assets, product photos, logo) are served as is; the resolve() check blocks "../" escapes.
-        if path and candidate.is_file() and root in candidate.parents:
+        try:
+            candidate = (root / path).resolve()
+            # Real files (assets, product photos, logo) are served as is; the resolve() check blocks "../" escapes.
+            is_asset = bool(path) and candidate.is_file() and root in candidate.parents
+        except (ValueError, OSError):  # "/a%00b": a NUL byte made resolve() raise and the request return 500
+            is_asset = False
+        if is_asset:
             return FileResponse(candidate)
         return FileResponse(index)  # client-side routes (/gio-hang, /san-pham/3 ...) are handled by React Router
 

@@ -17,7 +17,8 @@ TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
 }
 
 _TOOL_DESCRIPTIONS = {
-    "search_products": "Tìm điện thoại trong kho theo hãng, dòng máy, khoảng giá, RAM, ROM, tình trạng. Trả về giá bán và tồn kho.",
+    "search_products": "Tìm sản phẩm trong kho (điện thoại, tablet, laptop, tai nghe/loa, phụ kiện) theo danh mục, hãng, "
+    "dòng máy, khoảng giá, RAM, ROM, tình trạng mới/cũ. Trả về giá bán và tồn kho.",
     "get_product_detail": "Lấy chi tiết một sản phẩm (giá bán, tồn kho) theo product_id.",
 }
 
