@@ -11,6 +11,7 @@ from app.services import login_csv_logger
 from app.repositories import user_repository as users
 from app.schemas.auth import LoginInput, RegisterInput, UserPublic
 from app.services.chat_rate_limiter import RateLimiter
+from app.services.client_ip import client_ip
 from app.services.password_hasher import DUMMY_HASH, hash_password, verify_password
 
 router = APIRouter(prefix="/api/auth")
@@ -25,13 +26,12 @@ Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
 
 
 def _throttle(limiter: RateLimiter, request: Request) -> None:
-    ip = request.client.host if request.client else "unknown"
-    if not limiter.allow(ip):
+    if not limiter.allow(client_ip(request)):
         raise HTTPException(status_code=429, detail="Thao tác quá nhanh, vui lòng thử lại sau ít phút")
 
 
 def _record(conn: sqlite3.Connection, request: Request, kind: str, email: str, user_id: int | None) -> None:
-    ip = request.client.host if request.client else ""
+    ip = client_ip(request)
     user_agent = request.headers.get("user-agent", "")
     login_events.record_event(conn, kind, email, user_id, ip, user_agent)
     login_csv_logger.append_event(kind, email, ip, user_agent)

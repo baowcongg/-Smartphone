@@ -17,6 +17,7 @@ from app.services.chat_fallback_reply import fallback_reply
 from app.services.chat_rate_limiter import RateLimiter
 from app.services.chat_service import run_chat_turn
 from app.services.chat_service_vllm import run_vllm_chat_turn
+from app.services.client_ip import client_ip
 from app.services.rag_context import format_context, select_chunks, to_sources
 from app.services.rag_retriever import Retriever, build_retriever
 
@@ -54,8 +55,7 @@ def chat(
     client: Annotated[Any, Depends(get_chat_client)],
     retriever: Annotated[Retriever | None, Depends(get_retriever)],
 ) -> ChatResponse:
-    ip = request.client.host if request.client else "unknown"
-    if not rate_limiter.allow(ip):
+    if not rate_limiter.allow(client_ip(request)):
         raise HTTPException(429, "Bạn gửi quá nhanh, vui lòng thử lại sau ít phút.")
 
     history = load_history(conn, body.session_id)

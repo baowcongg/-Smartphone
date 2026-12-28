@@ -44,6 +44,12 @@ def cookie_secure() -> bool:
     return os.environ.get("COOKIE_SECURE") == "1"
 
 
+def origin_secret() -> str | None:
+    """Shared with the Vercel project (same variable name there), whose proxy sends it with every /api request.
+    Unset means forwarded visitor IPs are never trusted."""
+    return (os.environ.get("ORIGIN_SECRET") or "").strip() or None
+
+
 def login_csv_path() -> Path | None:
     """Excel-readable log of sign-ups and logins. Defaults to next to the database (so it lands on the
     persistent disk when deployed); LOGIN_LOG_CSV=off disables it."""
