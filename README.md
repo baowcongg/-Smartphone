@@ -2,6 +2,8 @@
 
 Backend FastAPI (Python) + frontend React/Vite (TypeScript). Kế hoạch: `plans/261026-2030-phone-wholesale-chatbot/plan.md`.
 
+**Link chính:** https://demo.vknic.online/ (backend và giao diện trên VPS). Bản trên Vercel: https://demo-dienthoai.vercel.app, chuyển `/api` về backend này.
+
 ## Chạy dev
 
 ```bash
