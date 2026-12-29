@@ -3,8 +3,8 @@
     python -m ai_pipeline.ingestion.export_catalog_documents [--database PATH] [--output-dir DIR]
 
 One file per category and brand, e.g. catalog-laptop-dell.md. Phones already have hand-kept products-<brand>.md files,
-so only the other categories are exported unless --categories says otherwise. Re-running overwrites the same files,
-so prices and stock in the index follow the database after the next ingestion run.
+so only the other categories are exported unless --categories says otherwise. Re-running overwrites the same files.
+Prices and stock are left out on purpose: they go stale in the index, so the chatbot must read them from the database.
 """
 import argparse
 import re
@@ -22,17 +22,12 @@ NON_PHONE_CATEGORIES = ("tablet", "laptop", "audio", "accessory")
 CATEGORY_TITLES = {
     "phone": "điện thoại", "tablet": "máy tính bảng", "laptop": "laptop", "audio": "âm thanh và mic thu âm", "accessory": "phụ kiện",
 }
-CATEGORY_UNITS = {"phone": "máy", "tablet": "máy", "laptop": "máy", "audio": "sản phẩm", "accessory": "sản phẩm"}
 
 
 def _slug(text: str) -> str:
     """ASCII file-name slug: 'Cường lực' -> 'cuong-luc'."""
     ascii_text = unicodedata.normalize("NFD", text).replace("đ", "d").replace("Đ", "D").encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", ascii_text.lower()).strip("-")
-
-
-def _vnd(amount: int) -> str:
-    return f"{amount:,}".replace(",", ".") + " VND"
 
 
 def _storage(gb: int) -> str:
@@ -45,14 +40,11 @@ def _title(row: sqlite3.Row) -> str:
 
 
 def _section(row: sqlite3.Row) -> str:
-    unit = CATEGORY_UNITS[row["category"]]
     condition = "mới 100%" if row["condition"] == "new" else "hàng 99% (đã qua sử dụng)"
     spec = f", {row['ram_gb']}GB RAM, {_storage(row['rom_gb'])} bộ nhớ trong" if row["ram_gb"] else ""
-    stock = f"Còn hàng, tồn kho {row['stock']} {unit}." if row["stock"] > 0 else "Hết hàng."
     return (
         f"## {_title(row)}\n\n"
-        f"{row['brand']} {row['model']} ({CATEGORY_TITLES[row['category']]}){spec}, màu {row['color']}, tình trạng {condition}. "
-        f"Giá bán {_vnd(row['retail_price'])}. {stock}"
+        f"{row['brand']} {row['model']} ({CATEGORY_TITLES[row['category']]}){spec}, màu {row['color']}, tình trạng {condition}."
     )
 
 

@@ -42,12 +42,11 @@ def test_export_writes_one_file_per_category_and_brand_and_skips_phones(tmp_path
     assert sorted(p.name for p in written) == ["catalog-audio-sony.md", "catalog-laptop-dell.md"]
 
 
-def test_export_text_has_price_stock_and_no_wholesale_tiers_or_phantom_specs(tmp_path):
+def test_export_text_has_no_price_stock_or_phantom_specs(tmp_path):
     export_catalog(catalog_conn(), tmp_path, ("laptop", "audio"))
     laptop = (tmp_path / "catalog-laptop-dell.md").read_text(encoding="utf-8")
     assert "## Dell XPS 13 16GB RAM 512GB - Bạc" in laptop
-    assert "Giá bán 39.990.000 VND" in laptop
-    assert "sỉ" not in laptop and "mua từ" not in laptop
-    assert "tồn kho 6 máy" in laptop
     audio = (tmp_path / "catalog-audio-sony.md").read_text(encoding="utf-8")
-    assert "GB" not in audio.split("## ", 1)[1] and "Hết hàng." in audio
+    assert "GB" not in audio.split("## ", 1)[1]
+    for text in (laptop, audio):
+        assert not any(word in text for word in ("Giá", "VND", "tồn kho", "ết hàng", "sỉ"))
