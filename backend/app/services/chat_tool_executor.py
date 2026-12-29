@@ -25,6 +25,9 @@ def execute_tool(conn: sqlite3.Connection, name: str, raw_input: object) -> tupl
 
     if name == "search_products":
         products = search_products(conn, args, category=args.category)
+        if not products and "category" not in args.model_fields_set and args.model:
+            # A named product without a category: the default is phones, so "AirPods" would look unavailable.
+            products = search_products(conn, args, category=None)
         return json.dumps({"products": [p.model_dump() for p in products]}, ensure_ascii=False), products
     product = get_product_detail(conn, args.product_id)
     if product is None:

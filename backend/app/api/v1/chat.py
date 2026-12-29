@@ -17,6 +17,7 @@ from app.services.chat_fallback_reply import fallback_reply
 from app.services.chat_rate_limiter import RateLimiter
 from app.services.chat_service import run_chat_turn
 from app.services.chat_service_vllm import run_vllm_chat_turn
+from app.services.chat_stock_context import find_stock, format_stock, quoted_products
 from app.services.client_ip import client_ip
 from app.services.rag_context import format_context, select_chunks, to_sources
 from app.services.rag_retriever import Retriever, build_retriever
@@ -62,11 +63,14 @@ def chat(
     # Question -> embedding -> retrieval -> (rerank) -> prompt context. A retrieval failure just means no documents.
     chunks = select_chunks(retriever, body.message)
     try:
-        context = format_context(chunks)
+        # Live prices first, then documents: the model must not depend on remembering to call the search tool.
+        stock = find_stock(conn, body.message, history)
+        context = "\n\n".join(filter(None, (format_stock(stock), format_context(chunks))))
         if vllm_base_url():
             reply, products = run_vllm_chat_turn(client, conn, vllm_model() or "", history, body.message, context)
         else:
             reply, products = run_chat_turn(client, conn, history, body.message, context)
+        products = products or quoted_products(stock, reply)
     # google-genai re-raises httpx timeouts/connection errors as they are (not APIError); without httpx.TransportError a
     # slow Gemini answered the customer with a 500 instead of the catalog fallback. openai wraps its own.
     except (genai_errors.APIError, openai.APIError, httpx.TransportError):

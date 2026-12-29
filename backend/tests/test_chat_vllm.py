@@ -104,3 +104,11 @@ def test_vllm_outage_falls_back_to_catalog(make_client):
     err = openai.APIConnectionError(request=httpx.Request("POST", "https://vllm.example/v1/chat/completions"))
     res = post(make_client(StubClient([err])), "có samsung không")
     assert res.status_code == 200 and res.json()["reply"]
+
+
+def test_reply_without_tool_call_still_gets_live_prices_and_a_card(make_client):
+    stub = StubClient([text_reply("iPhone 15 giá 20.000.000đ, còn hàng.")])
+    body = post(make_client(stub), "iPhone 15 giá bao nhiêu?").json()
+    system = stub.calls[0]["messages"][0]["content"]
+    assert "iPhone 15 6GB/128GB: 20.000.000đ" in system
+    assert [p["model"] for p in body["products"]] == ["iPhone 15"]
