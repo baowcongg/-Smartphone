@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useProducts } from '../stores/use-products'
 import type { Product } from '../types/product'
 import ProductCard from './product-card'
@@ -18,6 +19,8 @@ interface Props {
   category?: Product['category']
   /** Category page mode: every product in this condition, across all categories. */
   condition?: Product['condition']
+  /** Target of "Xem tất cả"; omit on pages that already show the full list. */
+  viewAllTo?: string
 }
 
 /** Generation number from the model name; "iPhone Air" belongs to the 17 generation, "iPhone Duo" is newer than 18. */
@@ -27,7 +30,7 @@ function generation(model: string): number {
   return Number(/\d+/.exec(model)?.[0] ?? 0)
 }
 
-export default function ProductSection({ id, title, chips, brand, limit = 10, newestFirst, category, condition }: Props) {
+export default function ProductSection({ id, title, chips, brand, limit = 10, newestFirst, category, condition, viewAllTo }: Props) {
   // featured_only: the catalog also holds search-only phones (more colours, sizes, brands) that stay off the homepage.
   const { products: fetched, loading, error } = useProducts({ in_stock_only: false, limit, ...(category ? { category } : condition ? {} : { featured_only: true }), ...(condition ? { condition } : {}), ...(brand ? { brand } : {}) })
   const products = newestFirst
@@ -43,7 +46,7 @@ export default function ProductSection({ id, title, chips, brand, limit = 10, ne
             <span key={b} className="rounded-full border border-gray-300 px-3 py-0.5 text-xs text-gray-600">{b}</span>
           ))}
         </div>
-        <a href="#" className="text-sm text-[#2563eb]">Xem tất cả</a>
+        {viewAllTo && <Link to={viewAllTo} className="text-sm text-[#2563eb]">Xem tất cả</Link>}
       </div>
       {error && <p className="py-8 text-center text-sm text-gray-500">Không tải được sản phẩm. Kiểm tra backend (cổng 8100).</p>}
       {loading && (

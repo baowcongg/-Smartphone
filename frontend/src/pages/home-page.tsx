@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import BrandBar from '../components/brand-bar'
 import CategorySidebar from '../components/category-sidebar'
 import HeroBanner from '../components/hero-banner'
@@ -15,14 +16,14 @@ export default function HomePage() {
       </div>
       <QuickLinks />
       {/* Source image has white padding above and below; the fixed ratio + cover crops it away. */}
-      <a href="#" className="block overflow-hidden rounded-xl shadow-sm">
+      <Link to="/khuyen-mai" className="block overflow-hidden rounded-xl shadow-sm">
         <img src="/ads/banner.png" alt="Điện thoại giá tốt mỗi ngày - Thu cũ đổi mới, trợ giá đến 3 triệu" className="aspect-[6/1] w-full object-cover" />
-      </a>
-      <ProductSection id={ANCHOR.deal} title="Deal sốc mỗi ngày" chips={['Hot trend', 'Hàng mới về']} />
+      </Link>
+      <ProductSection id={ANCHOR.deal} title="Deal sốc mỗi ngày" chips={['Hot trend', 'Hàng mới về']} viewAllTo="/khuyen-mai" />
       <BrandBar />
-      <ProductSection id={ANCHOR.apple} title="Điện thoại Apple" chips={[]} brand="Apple" limit={20} newestFirst />
-      <ProductSection id={ANCHOR.samsung} title="Điện thoại Samsung" chips={[]} brand="Samsung" />
-      <ProductSection id={ANCHOR.oppo} title="Điện thoại OPPO" chips={[]} brand="OPPO" />
+      <ProductSection id={ANCHOR.apple} title="Điện thoại Apple" chips={[]} brand="Apple" limit={20} newestFirst viewAllTo="/tim-kiem?q=Apple&category=phone" />
+      <ProductSection id={ANCHOR.samsung} title="Điện thoại Samsung" chips={[]} brand="Samsung" viewAllTo="/tim-kiem?q=Samsung&category=phone" />
+      <ProductSection id={ANCHOR.oppo} title="Điện thoại OPPO" chips={[]} brand="OPPO" viewAllTo="/tim-kiem?q=OPPO&category=phone" />
     </SiteLayout>
   )
 }
