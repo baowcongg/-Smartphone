@@ -12,6 +12,7 @@ import CategoryPage from './pages/category-page'
 import CheckoutPage from './pages/checkout-page'
 import HomePage from './pages/home-page'
 import ProductDetailPage from './pages/product-detail-page'
+import InfoPage from './pages/info-page'
 import SearchPage from './pages/search-page'
 
 export default function App() {
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="/quan-tri/dang-nhap" element={<AdminLoginsPage />} />
         <Route path="/dang-nhap" element={<AuthPage mode="login" />} />
         <Route path="/dang-ky" element={<AuthPage mode="register" />} />
+        <Route path="/ho-tro/:slug" element={<InfoPage />} />
         <Route path="/:slug" element={<CategoryPage />} />
       </Routes>
       <BackToTopButton />

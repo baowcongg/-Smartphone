@@ -105,6 +105,11 @@ CREATE TABLE IF NOT EXISTS order_items (
   PRIMARY KEY (order_id, product_id)
 );
 
+CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+  email      TEXT    PRIMARY KEY COLLATE NOCASE,
+  created_at TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS messages (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   session_id TEXT    NOT NULL,

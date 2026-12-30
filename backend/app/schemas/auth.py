@@ -10,7 +10,7 @@ MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_LENGTH = 128  # bounds the work scrypt does per request
 
 
-def _normalize_email(value: str) -> str:
+def normalize_email(value: str) -> str:
     email = value.strip().lower()
     if len(email) > 254 or not _EMAIL.match(email):
         raise ValueError("Email không hợp lệ")
@@ -24,7 +24,7 @@ class RegisterInput(BaseModel):
     email: str
     password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH)
 
-    _check_email = field_validator("email")(_normalize_email)
+    _check_email = field_validator("email")(normalize_email)
 
 
 class LoginInput(BaseModel):
@@ -33,7 +33,7 @@ class LoginInput(BaseModel):
     email: str
     password: str = Field(min_length=1, max_length=MAX_PASSWORD_LENGTH)
 
-    _check_email = field_validator("email")(_normalize_email)
+    _check_email = field_validator("email")(normalize_email)
 
 
 class UserPublic(BaseModel):
