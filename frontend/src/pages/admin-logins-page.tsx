@@ -60,9 +60,20 @@ function Overview({ data }: { data: LoginOverview }) {
   )
 }
 
+function EyeIcon({ crossed }: { crossed: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {crossed && <path d="M4 4l16 16" />}
+    </svg>
+  )
+}
+
 /** /quan-tri/dang-nhap: owner-only view of signed-in accounts and login history. The password stays in memory only. */
 export default function AdminLoginsPage() {
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [unlocked, setUnlocked] = useState<string | null>(null)
   const [data, setData] = useState<LoginOverview | null>(null)
   const [error, setError] = useState('')
@@ -92,7 +103,27 @@ export default function AdminLoginsPage() {
       ) : (
         <form onSubmit={submit} className="flex max-w-sm flex-col gap-3 rounded-xl bg-white p-4 shadow-sm">
           <label className="text-sm font-medium text-gray-700" htmlFor="admin-password">Mật khẩu quản trị</label>
-          <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="rounded-lg border px-3 py-2 outline-none" />
+          <div className="relative">
+            <input
+              id="admin-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full rounded-lg border py-2 pl-3 pr-11 outline-none"
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+              title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+              onClick={() => setShowPassword((shown) => !shown)}
+              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-gray-500 hover:text-gray-800"
+            >
+              <EyeIcon crossed={showPassword} />
+            </button>
+          </div>
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
           <button type="submit" className="rounded-lg bg-[#0b5fd1] px-4 py-2 text-sm font-semibold text-white">Xem</button>
         </form>
